@@ -78,6 +78,7 @@ project-root/
 ### Additional Datasets
 
 - IoT-23
+- CICIoT2023
 - N-BaIoT
 - ToN-IoT
 - Additional dataset (to be confirmed)
