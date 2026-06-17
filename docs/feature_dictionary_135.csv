@@ -1,0 +1,136 @@
+Feature,Data Type,Description
+stream,numeric,Stream
+src_mac,string,Src mac
+dst_mac,string,Dst mac
+src_ip,string,Src ip
+dst_ip,string,Dst ip
+src_port,numeric,Src port
+dst_port,numeric,Dst port
+inter_arrival_time,numeric,Inter arrival time
+time_since_previously_displayed_frame,numeric,Time since previously displayed frame
+port_class_dst,numeric,Port class dst
+l4_tcp,binary/int,L4 tcp
+l4_udp,binary/int,L4 udp
+ttl,numeric,Ttl
+eth_size,numeric,Eth size
+tcp_window_size,numeric,Tcp window size
+payload_entropy,numeric,Payload entropy
+handshake_version,numeric,Handshake version
+handshake_cipher_suites_length,string,Handshake cipher suites length
+handshake_ciphersuites,string,Handshake ciphersuites
+handshake_extensions_length,numeric,Handshake extensions length
+tls_server,string,Tls server
+handshake_sig_hash_alg_len,numeric,Handshake sig hash alg len
+http_request_method,numeric,Http request method
+http_host,string,Http host
+http_response_code,numeric,Http response code
+user_agent,string,User agent
+dns_server,string,Dns server
+dns_query_type,string,Dns query type
+dns_len_qry,numeric,Dns len qry
+dns_interval,numeric,Dns interval
+dns_len_ans,numeric,Dns len ans
+device_mac,string,Device mac
+eth_src_oui,numeric,Eth src oui
+eth_dst_oui,numeric,Eth dst oui
+payload_length,numeric,Payload length
+highest_layer,numeric,Highest layer
+http_uri,string,Http uri
+http_content_len,numeric,Http content len
+http_content_type,string,Http content type
+icmp_type,numeric,Icmp type
+icmp_checksum_status,numeric,Icmp checksum status
+icmp_data_size,numeric,Icmp data size
+jitter,numeric,Jitter
+stream_1_count,numeric,Stream 1 count
+stream_1_mean,numeric,Stream 1 mean
+stream_1_var,numeric,Stream 1 var
+src_ip_1_count,string,Src ip 1 count
+src_ip_1_mean,string,Src ip 1 mean
+src_ip_1_var,string,Src ip 1 var
+src_ip_mac_1_count,string,Src ip mac 1 count
+src_ip_mac_1_mean,string,Src ip mac 1 mean
+src_ip_mac_1_var,string,Src ip mac 1 var
+channel_1_count,numeric,Channel 1 count
+channel_1_mean,numeric,Channel 1 mean
+channel_1_var,numeric,Channel 1 var
+stream_jitter_1_sum,numeric,Stream jitter 1 sum
+stream_jitter_1_mean,numeric,Stream jitter 1 mean
+stream_jitter_1_var,numeric,Stream jitter 1 var
+stream_5_count,numeric,Stream 5 count
+stream_5_mean,numeric,Stream 5 mean
+stream_5_var,numeric,Stream 5 var
+src_ip_5_count,string,Src ip 5 count
+src_ip_5_mean,string,Src ip 5 mean
+src_ip_5_var,string,Src ip 5 var
+src_ip_mac_5_count,string,Src ip mac 5 count
+src_ip_mac_5_mean,string,Src ip mac 5 mean
+src_ip_mac_5_var,string,Src ip mac 5 var
+channel_5_count,numeric,Channel 5 count
+channel_5_mean,numeric,Channel 5 mean
+channel_5_var,numeric,Channel 5 var
+stream_jitter_5_sum,numeric,Stream jitter 5 sum
+stream_jitter_5_mean,numeric,Stream jitter 5 mean
+stream_jitter_5_var,numeric,Stream jitter 5 var
+stream_10_count,numeric,Stream 10 count
+stream_10_mean,numeric,Stream 10 mean
+stream_10_var,numeric,Stream 10 var
+src_ip_10_count,string,Src ip 10 count
+src_ip_10_mean,string,Src ip 10 mean
+src_ip_10_var,string,Src ip 10 var
+src_ip_mac_10_count,string,Src ip mac 10 count
+src_ip_mac_10_mean,string,Src ip mac 10 mean
+src_ip_mac_10_var,string,Src ip mac 10 var
+channel_10_count,numeric,Channel 10 count
+channel_10_mean,numeric,Channel 10 mean
+channel_10_var,numeric,Channel 10 var
+stream_jitter_10_sum,numeric,Stream jitter 10 sum
+stream_jitter_10_mean,numeric,Stream jitter 10 mean
+stream_jitter_10_var,numeric,Stream jitter 10 var
+stream_30_count,numeric,Stream 30 count
+stream_30_mean,numeric,Stream 30 mean
+stream_30_var,numeric,Stream 30 var
+src_ip_30_count,string,Src ip 30 count
+src_ip_30_mean,string,Src ip 30 mean
+src_ip_30_var,string,Src ip 30 var
+src_ip_mac_30_count,string,Src ip mac 30 count
+src_ip_mac_30_mean,string,Src ip mac 30 mean
+src_ip_mac_30_var,string,Src ip mac 30 var
+channel_30_count,numeric,Channel 30 count
+channel_30_mean,numeric,Channel 30 mean
+channel_30_var,numeric,Channel 30 var
+stream_jitter_30_sum,numeric,Stream jitter 30 sum
+stream_jitter_30_mean,numeric,Stream jitter 30 mean
+stream_jitter_30_var,numeric,Stream jitter 30 var
+stream_60_count,numeric,Stream 60 count
+stream_60_mean,numeric,Stream 60 mean
+stream_60_var,numeric,Stream 60 var
+src_ip_60_count,string,Src ip 60 count
+src_ip_60_mean,string,Src ip 60 mean
+src_ip_60_var,string,Src ip 60 var
+src_ip_mac_60_count,string,Src ip mac 60 count
+src_ip_mac_60_mean,string,Src ip mac 60 mean
+src_ip_mac_60_var,string,Src ip mac 60 var
+channel_60_count,numeric,Channel 60 count
+channel_60_mean,numeric,Channel 60 mean
+channel_60_var,numeric,Channel 60 var
+stream_jitter_60_sum,numeric,Stream jitter 60 sum
+stream_jitter_60_mean,numeric,Stream jitter 60 mean
+stream_jitter_60_var,numeric,Stream jitter 60 var
+ntp_interval,numeric,Ntp interval
+most_freq_spot,numeric,Most freq spot
+min_et,numeric,Min et
+q1,numeric,Q1
+min_e,numeric,Min e
+var_e,numeric,Var e
+q1_e,numeric,Q1 e
+sum_p,numeric,Sum p
+min_p,numeric,Min p
+max_p,numeric,Max p
+med_p,numeric,Med p
+average_p,numeric,Average p
+var_p,numeric,Var p
+q3_p,numeric,Q3 p
+q1_p,numeric,Q1 p
+iqr_p,numeric,Iqr p
+l3_ip_dst_count,string,L3 ip dst count
