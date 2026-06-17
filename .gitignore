@@ -24,3 +24,14 @@ data/processed/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Dummy/test data (regenerable, not for git)
+data/external/*
+!data/external/.gitkeep
+!data/external/create_dummy_data.py
+
+# Trained models (regenerable, large files)
+models_saved/
+
+# Generated results (regenerable)
+results/
