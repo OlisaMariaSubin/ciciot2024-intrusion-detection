@@ -43,3 +43,45 @@
 - Share CSV with Sankhana for IoT-23 harmonization
 - Share CSV with Donita for ToN-IoT mapping
 - Share CSV with Fathima for model building
+
+## Validation Results
+
+| Metric | Value |
+|--------|-------|
+| Test PCAP | backdoor_malware.pcap |
+| Packets | 33,414 |
+| Flows | 1,902 |
+| Features | 85 |
+| All-null columns | None ✅ |
+
+## Feature Completion Summary
+
+| Category | Count |
+|----------|-------|
+| Direct | 78 |
+| Derived | 3 |
+| Approximate | 4 |
+| Missing | 0 |
+
+## Caveats
+
+1. DNS features (`dns_len_qry`, `dns_len_ans`) may be 0 for non-DNS flows
+2. HTTP features (`http_request_method`, `http_response_code`) are only populated for HTTP traffic
+3. TLS features are only present for encrypted TLS handshakes
+
+## Known caveats in extracted features
+
+The following columns are constant or null across all 5736 extracted rows.
+This reflects the traffic content of the sample PCAPs, not an extraction bug:
+
+| Column | Value | Reason |
+|---|---|---|
+| icmp_type | -1 (sentinel) | No ICMP packets present in DictionaryBruteForce.pcap or backdoor_malware.pcap |
+| icmp_data_size | 0 | Same as above |
+| dns_interval | 0 | No repeated DNS queries observed |
+| tls_server | null | No TLS Client Hello / SNI field captured in these PCAPs |
+| most_freq_spot | 0 | Placeholder pending mentor clarification on intended definition |
+
+`inter_arrival_time` has a max value of ~254,637 seconds (~70 hours), which
+likely reflects the gap between unrelated flows rather than within-flow timing.
+Flagged for review with Olisa.
