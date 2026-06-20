@@ -228,20 +228,46 @@ Validation checks include:
 
 ---
 
-## 8. Preliminary Findings
+## 8. Final Extraction Results
 
-Review of the current extraction pipeline shows successful extraction of:
+The extraction pipeline was extended beyond the initial CICFlowMeter-style flow features to match the mentor-approved 85-feature CICIoT2024 schema exactly, as defined in `feature_dictionary_85.csv`.
 
-* Flow features
-* Packet length features
-* TCP flag features
-* Rate features
-* Directional traffic features
-* Inter-arrival time features
+Final output: `olisa_85_features_complete.csv`
 
-The current extraction output contains 55 extracted features and 5,736 flow records from the sample PCAP dataset.
+* 85 columns, matching the approved schema column-for-column
+* 5,736 records, extracted from two sample PCAPs (`DictionaryBruteForce.pcap`, `backdoor_malware.pcap`)
 
-Additional analysis is required to identify the remaining features needed to achieve complete compliance with the mentor-approved 85-feature schema.
+Categories successfully extracted include:
+
+* Flow and packet identifiers (IP, MAC, ports)
+* Packet length and header features
+* TCP flag and protocol-layer features
+* Inter-arrival time and jitter statistics
+* Windowed stream features (10s / 30s / 60s) per channel and source IP
+* Statistical aggregates (mean, variance, quartiles) across packet and flow groupings
+
+### Validation
+
+The final CSV was validated using `validate_output.py`, which confirmed:
+
+* All 85 target columns present, no shape mismatch
+* Numeric ranges within expected bounds (e.g. `ttl` in [1, 255], `payload_entropy` in [0, 8])
+* `l4_tcp` and `l4_udp` correctly mutually exclusive across all rows
+* No duplicate flow identifiers
+
+### Known caveats
+
+A small number of columns are constant or null across all 5,736 rows, reflecting the traffic content of the sample PCAPs rather than extraction errors:
+
+| Column | Value | Reason |
+|---|---|---|
+| `icmp_type` | -1 (sentinel) | No ICMP packets present in either sample PCAP |
+| `icmp_data_size` | 0 | Same as above |
+| `dns_interval` | 0 | No repeated DNS queries observed |
+| `tls_server` | null | No TLS Client Hello / SNI field captured |
+| `most_freq_spot` | 0 | Placeholder pending mentor clarification |
+
+These are documented in `docs/extraction_report.md` and flagged to the Feature Engineering lead for review.
 
 ---
 
