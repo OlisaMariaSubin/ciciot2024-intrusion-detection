@@ -14,7 +14,20 @@ print("=" * 60)
 print("BASIC SHAPE CHECK")
 print("=" * 60)
 print(f"Rows: {len(df)}")
-print(f"Columns: {len(df.columns)} (target: 85 feature columns + identifiers)")
+print(f"Columns: {len(df.columns)} (target: 85 feature columns + Label, "
+      f"+ a couple of optional HTTP cols if any file has HTTP traffic)")
+print()
+
+print("=" * 60)
+print("LABEL CHECK (new — multi-PCAP pipeline)")
+print("=" * 60)
+if "Label" not in df.columns:
+    print("  MISSING: no 'Label' column found at all!")
+else:
+    nulls = df["Label"].isnull().sum()
+    print(f"  Null Labels: {nulls} (should be 0)")
+    print("  Flows per Label:")
+    print(df["Label"].value_counts().to_string())
 print()
 
 print("=" * 60)
@@ -62,10 +75,21 @@ print("=" * 60)
 print("DUPLICATE / IDENTIFIER CHECK")
 print("=" * 60)
 if "stream" in df.columns:
-    dupes = df["stream"].duplicated().sum()
-    print(f"  Duplicate 'stream' values: {dupes}")
-    print("  (Some duplicates may be valid if 'stream' isn't a unique row key —")
-    print("   confirm with Olisa what 'stream' is meant to uniquely identify.)")
+    global_dupes = df["stream"].duplicated().sum()
+    print(f"  Duplicate 'stream' values (whole file): {global_dupes}")
+
+    if "Label" in df.columns:
+        # 'stream' is only generated to be unique WITHIN one PCAP's run,
+        # not across files — so check uniqueness per-Label instead.
+        per_label_dupes = df.groupby("Label")["stream"].apply(lambda s: s.duplicated().sum())
+        print("  Duplicate 'stream' values WITHIN each Label (this is the real check):")
+        print(per_label_dupes.to_string())
+        if (per_label_dupes == 0).all():
+            print("  -> OK: 'stream' is unique within every file, as expected.")
+        else:
+            print("  -> ISSUE: duplicates exist even within a single file's flows — investigate.")
+    else:
+        print("  (No 'Label' column to group by — can't separate per-file duplicates from real ones.)")
 
 print()
 print("Validation complete. Review flagged items above before pushing.")
