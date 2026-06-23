@@ -33,52 +33,64 @@ warnings.filterwarnings("ignore")
 # UPDATE THIS LIST once Olisa finalises docs/feature_dictionary.csv
 # ══════════════════════════════════════════════════════════════
 FEATURES_85 = [
-    "Flow Duration", "Flow IAT Mean", "Flow IAT Std",
-    "Flow IAT Max", "Flow IAT Min",
-    "Fwd IAT Total", "Fwd IAT Mean", "Fwd IAT Std",
-    "Fwd IAT Max", "Fwd IAT Min",
-    "Bwd IAT Total", "Bwd IAT Mean", "Bwd IAT Std",
-    "Bwd IAT Max", "Bwd IAT Min",
-    "Total Fwd Packets", "Total Backward Packets",
-    "Total Length of Fwd Packets", "Total Length of Bwd Packets",
-    "Fwd Packet Length Max", "Fwd Packet Length Min",
-    "Fwd Packet Length Mean", "Fwd Packet Length Std",
-    "Bwd Packet Length Max", "Bwd Packet Length Min",
-    "Bwd Packet Length Mean", "Bwd Packet Length Std",
-    "Packet Length Mean", "Packet Length Std", "Packet Length Variance",
-    "Min Packet Length", "Max Packet Length",
-    "Flow Bytes/s", "Flow Packets/s",
-    "Fwd Packets/s", "Bwd Packets/s",
-    "Fwd Header Length", "Bwd Header Length",
-    "FIN Flag Count", "SYN Flag Count", "RST Flag Count",
-    "PSH Flag Count", "ACK Flag Count", "URG Flag Count",
-    "CWE Flag Count", "ECE Flag Count",
-    "Fwd PSH Flags", "Bwd PSH Flags",
-    "Fwd URG Flags", "Bwd URG Flags",
-    "Fwd Avg Bytes/Bulk", "Fwd Avg Packets/Bulk", "Fwd Avg Bulk Rate",
-    "Bwd Avg Bytes/Bulk", "Bwd Avg Packets/Bulk", "Bwd Avg Bulk Rate",
-    "Subflow Fwd Packets", "Subflow Fwd Bytes",
-    "Subflow Bwd Packets", "Subflow Bwd Bytes",
-    "Init Fwd Win Bytes", "Init Bwd Win Bytes",
-    "Fwd Act Data Pkts", "Fwd Seg Size Min",
-    "Active Mean", "Active Std", "Active Max", "Active Min",
-    "Idle Mean", "Idle Std", "Idle Max", "Idle Min",
-    "Stream Packet Count 1s", "Stream Packet Count 5s",
-    "Stream Packet Count 30s", "Stream Packet Count 60s",
-    "Channel Packet Count 1s", "Channel Packet Count 5s",
-    "Channel Packet Count 30s", "Channel Packet Count 60s",
-    "Jitter Mean 1s", "Jitter Mean 5s",
-    "Jitter Mean 30s", "Jitter Mean 60s",
-    "Protocol Type",
+    "src_port", "dst_port", "inter_arrival_time",
+    "time_since_previously_displayed_frame", "port_class_dst",
+    "l4_tcp", "l4_udp", "ttl", "eth_size", "tcp_window_size",
+    "payload_entropy", "tls_server", "http_request_method",
+    "http_response_code", "dns_query_type", "dns_len_qry",
+    "dns_interval", "dns_len_ans", "payload_length", "highest_layer",
+    "http_content_len", "icmp_type", "icmp_data_size", "jitter",
+    "stream_10_count", "stream_10_mean", "stream_10_var",
+    "src_ip_10_count", "src_ip_10_mean", "src_ip_10_var",
+    "src_ip_mac_10_count", "src_ip_mac_10_mean", "src_ip_mac_10_var",
+    "channel_10_count", "channel_10_mean", "channel_10_var",
+    "stream_jitter_10_sum", "stream_jitter_10_mean", "stream_jitter_10_var",
+    "stream_30_count", "stream_30_mean", "stream_30_var",
+    "src_ip_30_count", "src_ip_30_mean", "src_ip_30_var",
+    "src_ip_mac_30_count", "src_ip_mac_30_mean", "src_ip_mac_30_var",
+    "channel_30_count", "channel_30_mean", "channel_30_var",
+    "stream_jitter_30_sum", "stream_jitter_30_mean", "stream_jitter_30_var",
+    "stream_60_count", "stream_60_mean", "stream_60_var",
+    "src_ip_60_count", "src_ip_60_mean", "src_ip_60_var",
+    "src_ip_mac_60_count", "src_ip_mac_60_mean", "src_ip_mac_60_var",
+    "channel_60_count", "channel_60_mean", "channel_60_var",
+    "stream_jitter_60_sum", "stream_jitter_60_mean", "stream_jitter_60_var",
+    "most_freq_spot", "min_et", "q1", "min_e", "var_e", "q1_e",
+    "sum_p", "min_p", "max_p", "med_p", "average_p", "var_p",
+    "q3_p", "q1_p", "iqr_p", "l3_ip_dst_count",
 ]
 
 assert len(FEATURES_85) == 85, f"Expected 85 features, got {len(FEATURES_85)}"
 
 
 # ══════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════
 # LABEL TAXONOMY
-# Maps every known dataset label → unified label
-# Add new entries here when teammates' labels don't match
+# ⚠️ STATUS: DRAFT — verified against team docs as of Day 1-3 check.
+#
+# Confirmed sources checked (Day 1-3):
+#   - docs/botiot_notes.md (Sankhana's branch) -> category names only
+#   - docs/toniot_notes.md (Sankhana's branch) -> category names only
+#   - src/converters/botiot_converter.py (Donita's branch) -> NO label
+#     handling implemented yet, only renames Source_IP/Dest_IP/Port/Protocol
+#   - src/converters/toniot_converter.py (Donita's branch) -> same, NO
+#     label handling implemented yet
+#
+# CONCLUSION: No exact Label-column string values exist anywhere in the
+# repo yet for ANY dataset (IoT-23, N-BaIoT, ToN-IoT, BoT-IoT). Sankhana
+# and Donita are still in the mapping/planning phase (Days 1-3 of the
+# 12-day plan = "map feature spaces", not yet "convert"). Category-level
+# names below come from prose notes files, NOT verified CSV columns.
+#
+# DO NOT treat this dictionary as final. Re-verify once:
+#   1. Sankhana/Donita push actual converter scripts with label logic
+#   2. Any real converted CSV exists with a populated Label column
+#
+# Until then: any label string not in this dict becomes "UNKNOWN_ATTACK"
+# and PRINTS A WARNING in harmonise_labels(). Watch console output
+# carefully once real teammate data arrives in data/raw/.
+
 # ══════════════════════════════════════════════════════════════
 LABEL_TAXONOMY = {
     # Benign
@@ -237,6 +249,16 @@ def harmonise_labels(df, name):
 # STEP 4: CLEAN
 # ══════════════════════════════════════════════════════════════
 def clean_dataset(df, name):
+    """
+    Cleans one dataset. Categorical columns are identified and
+    imputed (most-frequent strategy) but LEFT AS STRINGS here.
+    They are NOT label-encoded in this function, because encoding
+    per-dataset independently would assign different integers to
+    the same category across different source datasets once merged
+    (e.g. "GET" -> 0 in dataset A, "GET" -> 2 in dataset B).
+    Encoding happens ONCE, consistently, after all datasets are merged
+    — see encode_categorical_features() and run_full_pipeline().
+    """
     df = df.copy()
     n0 = len(df)
     print(f"\n  Cleaning {name}...")
@@ -246,24 +268,64 @@ def clean_dataset(df, name):
         if col not in df.columns:
             df[col] = np.nan
 
-    # Keep only what we need
     keep_extra = [c for c in ["Label", "source_dataset", "original_label"]
                   if c in df.columns]
     df = df[FEATURES_85 + keep_extra]
 
-    # Replace inf
-    num_cols = df[FEATURES_85].select_dtypes(include=[np.number]).columns.tolist()
-    inf_n = np.isinf(df[num_cols].values).sum()
-    if inf_n > 0:
-        print(f"    Replacing {inf_n:,} infinite values with NaN")
-        df[FEATURES_85] = df[FEATURES_85].replace([np.inf, -np.inf], np.nan)
+    # ── Detect numeric vs categorical columns ──
+    # Print the actual conversion ratio per column so real data
+    # (which may be messier than dummy data) can be manually verified.
+    numeric_cols = []
+    categorical_cols = []
+    print(f"    Column type detection:")
+    for col in FEATURES_85:
+        converted = pd.to_numeric(df[col], errors="coerce")
+        non_null_original = df[col].notna().sum()
+        non_null_converted = converted.notna().sum()
 
-    # Impute NaN
-    nan_n = df[FEATURES_85].isnull().sum().sum()
-    if nan_n > 0:
-        print(f"    Imputing {nan_n:,} NaN values with column median")
+        if non_null_original == 0:
+            ratio = 1.0  # all-NaN column, treat as numeric by default
+        else:
+            ratio = non_null_converted / non_null_original
+
+        if ratio < 0.5:
+            categorical_cols.append(col)
+            print(f"      {col:<40} ratio={ratio:.2f}  -> CATEGORICAL")
+        else:
+            df[col] = converted
+            numeric_cols.append(col)
+            # Only print numeric columns where the ratio wasn't a clean 1.0,
+            # since those are the ones worth double-checking on real data.
+            if ratio < 0.99:
+                print(f"      {col:<40} ratio={ratio:.2f}  -> NUMERIC (partial conversion, check this)")
+
+    if categorical_cols:
+        print(f"\n    Categorical columns found ({len(categorical_cols)}): {categorical_cols}")
+
+    # ── Replace infinite values (numeric columns only) ──
+    if numeric_cols:
+        inf_n = np.isinf(df[numeric_cols].values).sum()
+        if inf_n > 0:
+            print(f"    Replacing {inf_n:,} infinite values with NaN")
+            df[numeric_cols] = df[numeric_cols].replace([np.inf, -np.inf], np.nan)
+
+    # ── Impute numeric NaN with median ──
+    nan_n_numeric = df[numeric_cols].isnull().sum().sum() if numeric_cols else 0
+    if nan_n_numeric > 0:
+        print(f"    Imputing {nan_n_numeric:,} NaN values (numeric, median strategy)")
         imp = SimpleImputer(strategy="median")
-        df[FEATURES_85] = imp.fit_transform(df[FEATURES_85])
+        df[numeric_cols] = imp.fit_transform(df[numeric_cols])
+
+    # ── Impute categorical NaN with most-frequent. DO NOT encode here. ──
+    if categorical_cols:
+        nan_n_cat = df[categorical_cols].isnull().sum().sum()
+        if nan_n_cat > 0:
+            print(f"    Imputing {nan_n_cat:,} NaN values (categorical, most-frequent strategy)")
+            imp_cat = SimpleImputer(strategy="most_frequent")
+            df[categorical_cols] = imp_cat.fit_transform(df[categorical_cols])
+        # Keep as strings — encoding happens later, after merge.
+        for col in categorical_cols:
+            df[col] = df[col].astype(str)
 
     # Remove duplicates
     df.drop_duplicates(subset=FEATURES_85, inplace=True)
@@ -271,14 +333,18 @@ def clean_dataset(df, name):
     if removed > 0:
         print(f"    Removed {removed:,} duplicate rows")
 
-    # Clip outliers at 0.1% and 99.9%
-    for col in FEATURES_85:
+    # Clip outliers — numeric columns only
+    for col in numeric_cols:
         lo = df[col].quantile(0.001)
         hi = df[col].quantile(0.999)
         df[col] = df[col].clip(lo, hi)
 
-    print(f"    Final: {len(df):,} rows")
-    return df
+    print(f"    Final: {len(df):,} rows  "
+          f"({len(numeric_cols)} numeric, {len(categorical_cols)} categorical)")
+
+    # Return the categorical column names too so the merge step
+    # knows which columns still need encoding.
+    return df, categorical_cols
 
 
 # ══════════════════════════════════════════════════════════════
@@ -306,6 +372,47 @@ def merge_datasets(datasets):
         print(f"    {cls:<20} {cnt:>7,}  ({pct:5.1f}%)  {bar}")
 
     return merged
+
+
+
+
+def encode_categorical_features(df, categorical_cols):
+    """
+    Encodes categorical feature columns to integers ONCE,
+    on the full merged dataset. This guarantees the same category
+    string maps to the same integer everywhere, regardless of which
+    source dataset it originally came from.
+
+    Parameters
+    ----------
+    df               : the MERGED DataFrame (all datasets combined)
+    categorical_cols : list of column names that are categorical
+                       (collected from all datasets during cleaning)
+
+    Returns
+    -------
+    df       : DataFrame with categorical columns now integer-encoded
+    encoders : dict {column_name: fitted LabelEncoder}
+               Save these — you'll need them later if you ever want
+               to decode a prediction back to "GET"/"POST" etc.
+    """
+    if not categorical_cols:
+        return df, {}
+
+    df = df.copy()
+    encoders = {}
+
+    print(f"\n  Encoding {len(categorical_cols)} categorical feature(s) "
+          f"consistently across the merged dataset:")
+
+    for col in categorical_cols:
+        le = LabelEncoder()
+        df[col] = le.fit_transform(df[col].astype(str))
+        encoders[col] = le
+        print(f"    {col:<40} -> {len(le.classes_)} unique categories: "
+              f"{list(le.classes_)[:5]}{'...' if len(le.classes_) > 5 else ''}")
+
+    return df, encoders
 
 
 # ══════════════════════════════════════════════════════════════
@@ -371,25 +478,36 @@ def run_full_pipeline(data_dir, output_dir,
     print("UNIFIED IoT ATTACK DETECTION — PREPROCESSING PIPELINE")
     print(sep)
 
-    raw        = load_all_datasets(data_dir)
+    raw = load_all_datasets(data_dir)
     if not raw:
         raise RuntimeError(f"No CSV files in {data_dir}")
 
     print("\n[STEP 2: SCHEMA VALIDATION]")
-    reports    = {n: validate_schema(df, n) for n, df in raw.items()}
+    reports = {n: validate_schema(df, n) for n, df in raw.items()}
 
     print("\n[STEP 3: LABEL HARMONISATION]")
     harmonised = {n: harmonise_labels(df, n) for n, df in raw.items()}
 
     print("\n[STEP 4: CLEANING]")
-    cleaned    = {n: clean_dataset(df, n) for n, df in harmonised.items()}
+    cleaned = {}
+    all_categorical_cols = set()
+    for n, df in harmonised.items():
+        cleaned_df, cat_cols = clean_dataset(df, n)
+        cleaned[n] = cleaned_df
+        all_categorical_cols.update(cat_cols)
+    all_categorical_cols = sorted(all_categorical_cols)
 
     print("\n[STEP 5: MERGING]")
-    merged     = merge_datasets(cleaned)
+    merged = merge_datasets(cleaned)
+
+    print("\n[STEP 5b: CATEGORICAL ENCODING (post-merge, consistent)]")
+    merged, categorical_encoders = encode_categorical_features(
+        merged, all_categorical_cols
+    )
 
     merged_path = os.path.join(output_dir, "merged_dataset.csv")
     merged.to_csv(merged_path, index=False)
-    print(f"\n  Saved merged CSV → {merged_path}")
+    print(f"\n  Saved merged CSV -> {merged_path}")
 
     print("\n[STEP 6: LABEL ENCODING]")
     encoded, le, class_names = encode_labels(merged)
@@ -406,10 +524,11 @@ def run_full_pipeline(data_dir, output_dir,
 
     print(f"\n{sep}")
     print("PIPELINE COMPLETE")
-    print(f"  Rows      : {len(merged):,}")
-    print(f"  Features  : {len(FEATURES_85)}")
-    print(f"  Classes   : {len(class_names)}")
-    print(f"  Train/Val/Test : "
+    print(f"  Rows                : {len(merged):,}")
+    print(f"  Features            : {len(FEATURES_85)}")
+    print(f"  Categorical features: {len(all_categorical_cols)} {all_categorical_cols}")
+    print(f"  Classes             : {len(class_names)}")
+    print(f"  Train/Val/Test      : "
           f"{len(X_train):,} / {len(X_val):,} / {len(X_test):,}")
     print(sep)
 
@@ -422,4 +541,6 @@ def run_full_pipeline(data_dir, output_dir,
         "label_encoder": le, "class_names": class_names,
         "scaler": scaler, "feature_names": FEATURES_85,
         "merged_df": merged, "validation_reports": reports,
+        "categorical_encoders": categorical_encoders,
+        "categorical_columns": all_categorical_cols,
     }
