@@ -1,25 +1,103 @@
 import pandas as pd
+import numpy as np
 
-FEATURE_MAPPING = {
-    "src_ip": "Source_IP",
-    "dst_ip": "Destination_IP",
-    "src_port": "Source_Port",
-    "dst_port": "Destination_Port",
-    "proto": "Protocol",
-    "duration": "Flow_Duration"
-}
 
 def convert_toniot(input_file, output_file):
-    df = pd.read_csv(input_file)
+    print("Loading dataset...")
 
-    available_mapping = {
-        k: v for k, v in FEATURE_MAPPING.items()
-        if k in df.columns
-    }
+    df = pd.read_csv(
+        input_file,
+        low_memory=False
+    )
 
-    df = df.rename(columns=available_mapping)
-    df.to_csv(output_file, index=False)
+    out = pd.DataFrame()
+
+    # -------------------------
+    # Direct mappings
+    # -------------------------
+
+    out["src_port"] = df["src_port"]
+
+    out["dst_port"] = df["dst_port"]
+
+    out["dns_query_type"] = df["dns_qtype"]
+
+    out["http_request_method"] = df["http_method"]
+
+    out["http_response_code"] = df["http_status_code"]
+
+    out["tls_server"] = df["ssl_subject"]
+
+    # -------------------------
+    # Derived mappings
+    # -------------------------
+
+    out["payload_length"] = (
+        pd.to_numeric(
+            df["src_bytes"],
+            errors="coerce"
+        ).fillna(0)
+        +
+        pd.to_numeric(
+            df["dst_bytes"],
+            errors="coerce"
+        ).fillna(0)
+    )
+
+    out["http_content_len"] = (
+        pd.to_numeric(
+            df["http_request_body_len"],
+            errors="coerce"
+        ).fillna(0)
+        +
+        pd.to_numeric(
+            df["http_response_body_len"],
+            errors="coerce"
+        ).fillna(0)
+    )
+
+    out["l4_tcp"] = (
+        df["proto"]
+        .astype(str)
+        .str.lower()
+        .eq("tcp")
+        .astype(int)
+    )
+
+    out["l4_udp"] = (
+        df["proto"]
+        .astype(str)
+        .str.lower()
+        .eq("udp")
+        .astype(int)
+    )
+
+    out["inter_arrival_time"] = df["ts"]
+
+    out["highest_layer"] = df["service"]
+
+    # -------------------------
+    # Metadata
+    # -------------------------
+
+    out["label"] = df["label"]
+
+    out["attack_type"] = df["type"]
+
+    print("Rows:", len(out))
+    print("Columns:", len(out.columns))
+
+    out.to_csv(
+        output_file,
+        index=False
+    )
+
+    print(f"Saved to {output_file}")
+
 
 if __name__ == "__main__":
-    print("ToN-IoT converter initialized")
 
+    convert_toniot(
+        "data/raw/toniot/toniot_network.csv",
+        "data/processed/toniot_converted.csv"
+    )

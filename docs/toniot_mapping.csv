@@ -1,0 +1,13 @@
+ciciot_feature,toniot_feature,status
+src_port,src_port,Direct
+dst_port,dst_port,Direct
+dns_query_type,dns_qtype,Direct
+http_request_method,http_method,Direct
+http_response_code,http_status_code,Direct
+payload_length,src_bytes+dst_bytes,Derived
+http_content_len,http_request_body_len+http_response_body_len,Derived
+l4_tcp,proto==tcp,Derived
+l4_udp,proto==udp,Derived
+tls_server,ssl_subject,Direct
+inter_arrival_time,ts,Derived
+highest_layer,service,Derived
