@@ -1,8 +1,17 @@
+
 import pandas as pd
 import numpy as np
 
+# Load official 85-feature schema
+feature_df = pd.read_csv(
+    "docs/feature_dictionary_85.csv"
+)
+
+TARGET_FEATURES = feature_df["Feature"].tolist()
+
 
 def convert_toniot(input_file, output_file):
+
     print("Loading dataset...")
 
     df = pd.read_csv(
@@ -76,13 +85,76 @@ def convert_toniot(input_file, output_file):
 
     out["highest_layer"] = df["service"]
 
+    # Optional useful derived features
+
+    out["dns_len_qry"] = (
+        df["dns_query"]
+        .astype(str)
+        .str.len()
+    )
+
+    out["sum_p"] = (
+        pd.to_numeric(
+            df["src_ip_bytes"],
+            errors="coerce"
+        ).fillna(0)
+        +
+        pd.to_numeric(
+            df["dst_ip_bytes"],
+            errors="coerce"
+        ).fillna(0)
+    )
+
+    total_pkts = (
+        pd.to_numeric(
+            df["src_pkts"],
+            errors="coerce"
+        ).fillna(0)
+        +
+        pd.to_numeric(
+            df["dst_pkts"],
+            errors="coerce"
+        ).fillna(0)
+    )
+
+    out["average_p"] = np.where(
+        total_pkts > 0,
+        out["sum_p"] / total_pkts,
+        0
+    )
+
+    out["min_p"] = np.minimum(
+        pd.to_numeric(
+            df["src_ip_bytes"],
+            errors="coerce"
+        ).fillna(0),
+        pd.to_numeric(
+            df["dst_ip_bytes"],
+            errors="coerce"
+        ).fillna(0)
+    )
+
+    out["max_p"] = np.maximum(
+        pd.to_numeric(
+            df["src_ip_bytes"],
+            errors="coerce"
+        ).fillna(0),
+        pd.to_numeric(
+            df["dst_ip_bytes"],
+            errors="coerce"
+        ).fillna(0)
+    )
+
     # -------------------------
-    # Metadata
+    # Add missing features
     # -------------------------
 
-    out["label"] = df["label"]
+    for feature in TARGET_FEATURES:
+        if feature not in out.columns:
+            out[feature] = np.nan
 
-    out["attack_type"] = df["type"]
+    # Ensure exact 85-column order
+    out = out[TARGET_FEATURES]
 
     print("Rows:", len(out))
     print("Columns:", len(out.columns))
@@ -99,5 +171,5 @@ if __name__ == "__main__":
 
     convert_toniot(
         "data/raw/toniot/toniot_network.csv",
-        "data/processed/toniot_converted.csv"
+        "data/processed/toniot_85_features.csv"
     )
