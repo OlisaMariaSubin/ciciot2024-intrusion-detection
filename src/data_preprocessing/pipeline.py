@@ -151,8 +151,9 @@ LABEL_TAXONOMY = {
     "Uploading_Attack": "WEB_ATTACK", "WEB_ATTACK": "WEB_ATTACK",
     # Ransomware (ToN-IoT)
     "ransomware": "RANSOMWARE", "RANSOMWARE": "RANSOMWARE",
-    # Backdoor (ToN-IoT)
+    # Backdoor (ToN-IoT, BoT-IoT, and CICIoT2024 PCAP filename style)
     "backdoor": "BACKDOOR", "BACKDOOR": "BACKDOOR",
+    "backdoor_malware": "BACKDOOR", "Backdoor_Malware": "BACKDOOR",
     # BoT-IoT specific
     "Data Exfiltration": "BOTNET",
     "Keylogging": "BOTNET",
@@ -171,6 +172,31 @@ def load_dataset(filepath):
     df = pd.read_csv(filepath, encoding="utf-8-sig", low_memory=False)
     df.columns = df.columns.str.strip()
     print(f"    {len(df):,} rows × {len(df.columns)} columns")
+    return df
+
+def load_haneen_cicio2024_csv(filepath):
+    """
+    Loader for Haneen's CICIoT2024 extraction output.
+
+    UPDATE (post Haneen fix, confirmed working):
+    Her CSV now correctly includes:
+      - stream_jitter_{10,30,60}_{sum,mean,var} naming matching
+        Olisa's dictionary exactly (verified by direct inspection)
+      - A real Label column derived from source PCAP filename
+        (e.g. "DictionaryBruteForce", "backdoor_malware")
+
+    This function now only needs to drop the identifier columns
+    (stream, src_ip, dst_ip, src_mac, dst_mac) that aren't part
+    of the official 85 features.
+    """
+    df = load_dataset(filepath)
+
+    id_cols = ["stream", "src_ip", "dst_ip", "src_mac", "dst_mac"]
+    cols_to_drop = [c for c in id_cols if c in df.columns]
+    if cols_to_drop:
+        df = df.drop(columns=cols_to_drop)
+        print(f"    Dropped identifier columns: {cols_to_drop}")
+
     return df
 
 
@@ -272,19 +298,38 @@ def clean_dataset(df, name):
                   if c in df.columns]
     df = df[FEATURES_85 + keep_extra]
 
+    # ── Known categorical features (from Olisa's feature dictionary) ──
+    # These are checked FIRST, before ratio-based detection, because
+    # ratio-based detection cannot distinguish numeric-vs-categorical
+    # for all-NaN columns (there's no data to compute a ratio from, so
+    # it previously defaulted everything to "numeric" — silently wrong
+    # for genuinely categorical fields like http_request_method when
+    # they happen to be empty in a particular dataset/PCAP).
+    KNOWN_CATEGORICAL_FEATURES = {
+        "http_request_method", "dns_query_type",
+        "highest_layer", "tls_server",
+    }
+
     # ── Detect numeric vs categorical columns ──
-    # Print the actual conversion ratio per column so real data
-    # (which may be messier than dummy data) can be manually verified.
     numeric_cols = []
     categorical_cols = []
     print(f"    Column type detection:")
     for col in FEATURES_85:
+        # Known categorical columns are trusted directly, regardless
+        # of how much real data exists to infer from.
+        if col in KNOWN_CATEGORICAL_FEATURES:
+            categorical_cols.append(col)
+            non_null = df[col].notna().sum()
+            print(f"      {col:<40} known-categorical "
+                  f"({non_null}/{len(df)} non-null)  -> CATEGORICAL")
+            continue
+
         converted = pd.to_numeric(df[col], errors="coerce")
         non_null_original = df[col].notna().sum()
         non_null_converted = converted.notna().sum()
 
         if non_null_original == 0:
-            ratio = 1.0  # all-NaN column, treat as numeric by default
+            ratio = 1.0  # all-NaN column with no known type -> default numeric
         else:
             ratio = non_null_converted / non_null_original
 
@@ -294,14 +339,14 @@ def clean_dataset(df, name):
         else:
             df[col] = converted
             numeric_cols.append(col)
-            # Only print numeric columns where the ratio wasn't a clean 1.0,
-            # since those are the ones worth double-checking on real data.
             if ratio < 0.99:
                 print(f"      {col:<40} ratio={ratio:.2f}  -> NUMERIC (partial conversion, check this)")
 
+                
     if categorical_cols:
         print(f"\n    Categorical columns found ({len(categorical_cols)}): {categorical_cols}")
 
+    # ── Replace infinite values (numeric columns only) ──
     # ── Replace infinite values (numeric columns only) ──
     if numeric_cols:
         inf_n = np.isinf(df[numeric_cols].values).sum()
@@ -309,20 +354,66 @@ def clean_dataset(df, name):
             print(f"    Replacing {inf_n:,} infinite values with NaN")
             df[numeric_cols] = df[numeric_cols].replace([np.inf, -np.inf], np.nan)
 
-    # ── Impute numeric NaN with median ──
-    nan_n_numeric = df[numeric_cols].isnull().sum().sum() if numeric_cols else 0
-    if nan_n_numeric > 0:
-        print(f"    Imputing {nan_n_numeric:,} NaN values (numeric, median strategy)")
+    # ── Features where 0 is a semantically safe fill for "entirely absent" ──
+    ZERO_SAFE_FEATURES = {
+        "dns_len_qry", "dns_len_ans", "dns_interval",
+        "http_content_len", "icmp_data_size",
+        "stream_10_count", "stream_30_count", "stream_60_count",
+        "src_ip_10_count", "src_ip_30_count", "src_ip_60_count",
+        "src_ip_mac_10_count", "src_ip_mac_30_count", "src_ip_mac_60_count",
+        "channel_10_count", "channel_30_count", "channel_60_count",
+        "l3_ip_dst_count",
+    }
+
+    # ── Handle all-NaN numeric columns FIRST ──
+    all_nan_cols = [c for c in numeric_cols if df[c].isnull().all()]
+    if all_nan_cols:
+        zero_fill_cols = [c for c in all_nan_cols if c in ZERO_SAFE_FEATURES]
+        risky_cols = [c for c in all_nan_cols if c not in ZERO_SAFE_FEATURES]
+
+        if zero_fill_cols:
+            print(f"    Filling {len(zero_fill_cols)} fully-empty numeric "
+                  f"column(s) with 0 (count/length feature, traffic absent — "
+                  f"dataset: {name}): {zero_fill_cols}")
+            df[zero_fill_cols] = 0.0
+
+        if risky_cols:
+            print(f"    WARNING: {len(risky_cols)} fully-empty column(s) "
+                  f"NOT in the known-safe zero-fill list — zero-filling "
+                  f"anyway but this needs manual review "
+                  f"(dataset: {name}): {risky_cols}")
+            df[risky_cols] = 0.0
+
+    # ── Impute remaining numeric NaN with median ──
+    partial_nan_cols = [c for c in numeric_cols
+                        if c not in all_nan_cols and df[c].isnull().any()]
+    if partial_nan_cols:
+        nan_n_numeric = df[partial_nan_cols].isnull().sum().sum()
+        print(f"    Imputing {nan_n_numeric:,} NaN values "
+              f"(numeric, median strategy, {len(partial_nan_cols)} column(s))")
         imp = SimpleImputer(strategy="median")
-        df[numeric_cols] = imp.fit_transform(df[numeric_cols])
+        df[partial_nan_cols] = imp.fit_transform(df[partial_nan_cols])
 
     # ── Impute categorical NaN with most-frequent. DO NOT encode here. ──
+
+    all_nan_cat_cols = []
     if categorical_cols:
-        nan_n_cat = df[categorical_cols].isnull().sum().sum()
-        if nan_n_cat > 0:
-            print(f"    Imputing {nan_n_cat:,} NaN values (categorical, most-frequent strategy)")
+        all_nan_cat_cols = [c for c in categorical_cols if df[c].isnull().all()]
+        if all_nan_cat_cols:
+            print(f"    Filling {len(all_nan_cat_cols)} fully-empty categorical "
+                  f"column(s) with 'NOT_OBSERVED' (dataset: {name}): {all_nan_cat_cols}")
+            df[all_nan_cat_cols] = "NOT_OBSERVED"
+
+        partial_nan_cat_cols = [c for c in categorical_cols
+                                if c not in all_nan_cat_cols and df[c].isnull().any()]
+        if partial_nan_cat_cols:
+            nan_n_cat = df[partial_nan_cat_cols].isnull().sum().sum()
+            print(f"    Imputing {nan_n_cat:,} NaN values "
+                  f"(categorical, most-frequent strategy, "
+                  f"{len(partial_nan_cat_cols)} column(s))")
             imp_cat = SimpleImputer(strategy="most_frequent")
-            df[categorical_cols] = imp_cat.fit_transform(df[categorical_cols])
+            df[partial_nan_cat_cols] = imp_cat.fit_transform(df[partial_nan_cat_cols])
+
         # Keep as strings — encoding happens later, after merge.
         for col in categorical_cols:
             df[col] = df[col].astype(str)
@@ -342,9 +433,13 @@ def clean_dataset(df, name):
     print(f"    Final: {len(df):,} rows  "
           f"({len(numeric_cols)} numeric, {len(categorical_cols)} categorical)")
 
-    # Return the categorical column names too so the merge step
-    # knows which columns still need encoding.
-    return df, categorical_cols
+    forced_fill_info = {
+        "dataset": name,
+        "force_filled_numeric": all_nan_cols,
+        "force_filled_categorical": all_nan_cat_cols,
+    }
+
+    return df, categorical_cols, forced_fill_info
 
 
 # ══════════════════════════════════════════════════════════════
@@ -491,11 +586,26 @@ def run_full_pipeline(data_dir, output_dir,
     print("\n[STEP 4: CLEANING]")
     cleaned = {}
     all_categorical_cols = set()
+    all_forced_fill_reports = []
     for n, df in harmonised.items():
-        cleaned_df, cat_cols = clean_dataset(df, n)
+        cleaned_df, cat_cols, fill_info = clean_dataset(df, n)
         cleaned[n] = cleaned_df
         all_categorical_cols.update(cat_cols)
+        all_forced_fill_reports.append(fill_info)
     all_categorical_cols = sorted(all_categorical_cols)
+
+    feature_fill_map = {}
+    for report in all_forced_fill_reports:
+        for feat in report["force_filled_numeric"] + report["force_filled_categorical"]:
+            feature_fill_map.setdefault(feat, []).append(report["dataset"])
+
+    if feature_fill_map:
+        print(f"\n  CROSS-DATASET VISIBILITY CHECK:")
+        print(f"  These features were force-filled (all-NaN) in some datasets.")
+        print(f"  If other datasets have REAL values for these, the merged")
+        print(f"  column mixes forced and genuine values indistinguishably:")
+        for feat, datasets_list in feature_fill_map.items():
+            print(f"    {feat:<30} force-filled in: {datasets_list}")
 
     print("\n[STEP 5: MERGING]")
     merged = merge_datasets(cleaned)
