@@ -3,6 +3,8 @@ import numpy as np
 import glob
 import os
 
+from src.data_preprocessing.label_mapping import map_attack
+
 # ============================================
 # SETTINGS
 # ============================================
@@ -12,37 +14,7 @@ SAMPLE_BENIGN = 2000
 
 OUTPUT_FILE = "outputs/IoT23_Unified_CICIoT2024.csv"
 
-# ============================================
-# ATTACK MAPPING
-# ============================================
 
-def map_attack(x):
-
-    x = str(x)
-
-    if x == "-":
-        return "Benign"
-
-    elif "DDoS" in x:
-        return "DDoS"
-
-    elif "PortScan" in x:
-        return "Scan"
-
-    elif any(k in x for k in [
-        "Okiru",
-        "Mirai",
-        "Torii",
-        "C&C",
-        "FileDownload",
-        "HeartBeat"
-    ]):
-        return "Malware"
-
-    elif "Attack" in x:
-        return "Intrusion"
-
-    return "Other"
 
 
 # ============================================
