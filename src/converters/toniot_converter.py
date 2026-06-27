@@ -1,4 +1,4 @@
-
+import glob
 import pandas as pd
 import numpy as np
 
@@ -166,10 +166,37 @@ def convert_toniot(input_file, output_file):
 
     print(f"Saved to {output_file}")
 
-
 if __name__ == "__main__":
 
-    convert_toniot(
-        "data/raw/toniot/toniot_network.csv",
-        "data/processed/toniot_85_features.csv"
+    input_files = sorted(
+        glob.glob(
+            "/Users/donitalemek/Downloads/TON_IOT/*.csv"
+        )
     )
+
+    all_data = []
+
+    for file in input_files:
+        print(f"Processing {file}")
+
+        temp_output = "data/processed/temp.csv"
+
+        convert_toniot(file, temp_output)
+
+        df = pd.read_csv(temp_output)
+
+        all_data.append(df)
+
+    final_df = pd.concat(
+        all_data,
+        ignore_index=True
+    )
+
+    final_df.to_csv(
+        "data/processed/toniot_85_features.csv",
+        index=False
+    )
+
+    print("Done!")
+    print("Total rows:", len(final_df))
+    print("Columns:", len(final_df.columns))
