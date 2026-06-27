@@ -7,19 +7,44 @@ Run this from inside your repo root.
 import pandas as pd
 
 CSV_PATH = "data/csv_outputs/olisa_85_features_complete.csv"
+SCHEMA_PATH = "docs/feature_dictionary_85.csv"
 
 df = pd.read_csv(CSV_PATH)
+schema_df = pd.read_csv(SCHEMA_PATH)
+official_85 = list(schema_df["Feature"])
 
 print("=" * 60)
 print("BASIC SHAPE CHECK")
 print("=" * 60)
 print(f"Rows: {len(df)}")
-print(f"Columns: {len(df.columns)} (target: 85 feature columns + Label, "
-      f"+ a couple of optional HTTP cols if any file has HTTP traffic)")
+print(f"Columns: {len(df.columns)} (target: 85 official features + Label = 86)")
 print()
 
 print("=" * 60)
-print("LABEL CHECK (new — multi-PCAP pipeline)")
+print("SCHEMA MATCH CHECK (against docs/feature_dictionary_85.csv)")
+print("=" * 60)
+csv_cols = set(df.columns) - {"Label"}
+official_set = set(official_85)
+
+missing_from_csv = official_set - csv_cols
+extra_in_csv = csv_cols - official_set
+
+if missing_from_csv:
+    print(f"  MISSING from your CSV ({len(missing_from_csv)}): {sorted(missing_from_csv)}")
+else:
+    print("  No official features missing — good.")
+
+if extra_in_csv:
+    print(f"  EXTRA columns not in schema ({len(extra_in_csv)}): {sorted(extra_in_csv)}")
+    print("  -> These should NOT be in the handoff CSV (e.g. identifier columns")
+    print("     like stream/src_ip/dst_ip/src_mac/dst_mac were deliberately removed")
+    print("     from the schema for privacy reasons — see Olisa's feature_notes.md).")
+else:
+    print("  No extra/unexpected columns — clean match against schema.")
+print()
+
+print("=" * 60)
+print("LABEL CHECK")
 print("=" * 60)
 if "Label" not in df.columns:
     print("  MISSING: no 'Label' column found at all!")
@@ -75,21 +100,11 @@ print("=" * 60)
 print("DUPLICATE / IDENTIFIER CHECK")
 print("=" * 60)
 if "stream" in df.columns:
-    global_dupes = df["stream"].duplicated().sum()
-    print(f"  Duplicate 'stream' values (whole file): {global_dupes}")
-
-    if "Label" in df.columns:
-        # 'stream' is only generated to be unique WITHIN one PCAP's run,
-        # not across files — so check uniqueness per-Label instead.
-        per_label_dupes = df.groupby("Label")["stream"].apply(lambda s: s.duplicated().sum())
-        print("  Duplicate 'stream' values WITHIN each Label (this is the real check):")
-        print(per_label_dupes.to_string())
-        if (per_label_dupes == 0).all():
-            print("  -> OK: 'stream' is unique within every file, as expected.")
-        else:
-            print("  -> ISSUE: duplicates exist even within a single file's flows — investigate.")
-    else:
-        print("  (No 'Label' column to group by — can't separate per-file duplicates from real ones.)")
+    print("  NOTE: 'stream' column is present in this CSV. If this is the handoff")
+    print("  CSV (olisa_85_features_complete.csv), it should NOT contain 'stream' —")
+    print("  check the EXTRA columns warning above.")
+else:
+    print("  'stream' not present in this CSV — correct for the handoff version.")
 
 print()
 print("Validation complete. Review flagged items above before pushing.")

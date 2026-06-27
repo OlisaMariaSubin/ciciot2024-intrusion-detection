@@ -13,7 +13,22 @@ import glob
 import os
 
 PCAP_DIR = r"D:\ciciot2024-intrusion-detection\data\raw_pcaps"
-OUTPUT_PATH = r"D:\ciciot2024-intrusion-detection\data\csv_outputs\olisa_85_features_complete.csv"
+
+# Debug version: keeps stream/src_ip/dst_ip/src_mac/dst_mac for your own troubleshooting.
+DEBUG_OUTPUT_PATH = r"D:\ciciot2024-intrusion-detection\data\csv_outputs\olisa_85_features_debug.csv"
+
+# Handoff version: matches Olisa's official 85-feature schema exactly (no identifier columns).
+# This is the one Fathima/Olisa should actually use.
+CLEAN_OUTPUT_PATH = r"D:\ciciot2024-intrusion-detection\data\csv_outputs\olisa_85_features_complete.csv"
+
+# Official schema file - used to guarantee the clean CSV has exactly these 85 columns,
+# adding any genuinely-missing one back as NaN rather than silently dropping it.
+SCHEMA_PATH = r"D:\ciciot2024-intrusion-detection\docs\feature_dictionary_85.csv"
+
+# These 5 columns were deliberately removed from the 85-feature schema for privacy/
+# identifier reasons — see Olisa's docs/feature_notes.md. Keep them in the debug file,
+# drop them from the handoff file.
+IDENTIFIER_COLS_TO_DROP = ["stream", "src_ip", "dst_ip", "src_mac", "dst_mac"]
 
 RENAME_MAP = {
     'stream_10_jitter_sum': 'stream_jitter_10_sum',
@@ -122,14 +137,20 @@ def get_payload_length(packet):
     return 0
 
 def get_dns_features(packet):
-    """Extract DNS features - ONLY query_type (not len features)"""
+    """Extract DNS features: query_type, dns_len_qry, dns_len_ans.
+    NOTE: dns_len_qry/dns_len_ans ARE in the current feature_dictionary_85.csv
+    (confirmed by checking the schema directly) - previously skipped here
+    based on an outdated assumption. Now extracted."""
     features = {}
     if packet.haslayer(DNS):
         dns = packet[DNS]
         if dns.qr == 0:  # Query
             if dns.haslayer(DNSQR):
                 features['dns_query_type'] = dns[DNSQR].qtype
-        # DO NOT extract dns_len_qry or dns_len_ans - Olisa's schema doesn't include them
+                features['dns_len_qry'] = len(dns[DNSQR].qname) if dns[DNSQR].qname else 0
+        elif dns.qr == 1:  # Response
+            if dns.haslayer(DNSRR):
+                features['dns_len_ans'] = len(bytes(dns[DNSRR]))
     return features
 
 def get_http_features(packet):
@@ -349,8 +370,10 @@ def extract_features_from_pcap(pcap_path):
             'icmp_data_size': get_icmp_data_size(first_pkt),
             'jitter': get_jitter(timestamps),
 
-            # DNS (ONLY dns_query_type - NO len features)
+            # DNS (query_type, dns_len_qry, dns_len_ans - all in current schema)
             'dns_query_type': get_dns_features(first_pkt).get('dns_query_type', 0),
+            'dns_len_qry': get_dns_features(first_pkt).get('dns_len_qry', 0),
+            'dns_len_ans': get_dns_features(first_pkt).get('dns_len_ans', 0),
             'dns_interval': 0,
 
             # HTTP
@@ -429,16 +452,28 @@ for pcap_path in pcap_files:
     all_dfs.append(df_single)
 
 df = pd.concat(all_dfs, ignore_index=True)
-df.to_csv(OUTPUT_PATH, index=False)
 
-print(f"\nSaved {len(df)} total flows x {len(df.columns)} columns")
-print(f"-> {OUTPUT_PATH}")
+# Save debug version (everything, including identifier columns)
+df.to_csv(DEBUG_OUTPUT_PATH, index=False)
 
-print("\nLabel breakdown:")
-print(df["Label"].value_counts())
+# Save clean handoff version (matches Olisa's 85-feature schema exactly).
+# Reindex (not just drop) so any column that never got generated at all
+# (e.g. http_request_method, if no PCAP had an actual HTTP request line)
+# is added back as NaN instead of silently missing.
+schema_df = pd.read_csv(SCHEMA_PATH)
+official_85 = list(schema_df["Feature"])
+clean_df = df.reindex(columns=official_85)
+clean_df["Label"] = df["Label"]
+clean_df.to_csv(CLEAN_OUTPUT_PATH, index=False)
 
-print("\nFEATURE LIST:")
-for i, col in enumerate(df.columns, 1):
+print(f"\nDebug CSV (with identifiers): {len(df)} rows x {len(df.columns)} columns -> {DEBUG_OUTPUT_PATH}")
+print(f"Clean handoff CSV (schema-matched): {len(clean_df)} rows x {len(clean_df.columns)} columns -> {CLEAN_OUTPUT_PATH}")
+
+print("\nLabel breakdown (clean CSV):")
+print(clean_df["Label"].value_counts())
+
+print("\nCLEAN CSV FEATURE LIST:")
+for i, col in enumerate(clean_df.columns, 1):
     print(f"{i:2}. {col}")
 
-print("\nCOMPLETE! 85-feature extractor ready!.")
+print("\nCOMPLETE! 85-feature extractor ready (multi-PCAP, labeled, jitter-renamed).")
