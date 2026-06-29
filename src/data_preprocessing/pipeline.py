@@ -29,38 +29,58 @@ warnings.filterwarnings("ignore")
 
 
 # ══════════════════════════════════════════════════════════════
-# THE 85 FEATURES — single source of truth
-# UPDATE THIS LIST once Olisa finalises docs/feature_dictionary.csv
+# THE 85 FEATURES — loaded directly from Olisa's feature dictionary
+# This is the single source of truth. If Olisa updates the CSV,
+# this list updates automatically next time the pipeline runs —
+# no manual syncing, no risk of silent drift between her file and
+# this code (this is exactly the kind of mismatch that caused real
+# bugs earlier: the placeholder-list mismatch and the stream_jitter
+# naming swap both happened because the list lived in two places).
 # ══════════════════════════════════════════════════════════════
-FEATURES_85 = [
-    "src_port", "dst_port", "inter_arrival_time",
-    "time_since_previously_displayed_frame", "port_class_dst",
-    "l4_tcp", "l4_udp", "ttl", "eth_size", "tcp_window_size",
-    "payload_entropy", "tls_server", "http_request_method",
-    "http_response_code", "dns_query_type", "dns_len_qry",
-    "dns_interval", "dns_len_ans", "payload_length", "highest_layer",
-    "http_content_len", "icmp_type", "icmp_data_size", "jitter",
-    "stream_10_count", "stream_10_mean", "stream_10_var",
-    "src_ip_10_count", "src_ip_10_mean", "src_ip_10_var",
-    "src_ip_mac_10_count", "src_ip_mac_10_mean", "src_ip_mac_10_var",
-    "channel_10_count", "channel_10_mean", "channel_10_var",
-    "stream_jitter_10_sum", "stream_jitter_10_mean", "stream_jitter_10_var",
-    "stream_30_count", "stream_30_mean", "stream_30_var",
-    "src_ip_30_count", "src_ip_30_mean", "src_ip_30_var",
-    "src_ip_mac_30_count", "src_ip_mac_30_mean", "src_ip_mac_30_var",
-    "channel_30_count", "channel_30_mean", "channel_30_var",
-    "stream_jitter_30_sum", "stream_jitter_30_mean", "stream_jitter_30_var",
-    "stream_60_count", "stream_60_mean", "stream_60_var",
-    "src_ip_60_count", "src_ip_60_mean", "src_ip_60_var",
-    "src_ip_mac_60_count", "src_ip_mac_60_mean", "src_ip_mac_60_var",
-    "channel_60_count", "channel_60_mean", "channel_60_var",
-    "stream_jitter_60_sum", "stream_jitter_60_mean", "stream_jitter_60_var",
-    "most_freq_spot", "min_et", "q1", "min_e", "var_e", "q1_e",
-    "sum_p", "min_p", "max_p", "med_p", "average_p", "var_p",
-    "q3_p", "q1_p", "iqr_p", "l3_ip_dst_count",
-]
 
-assert len(FEATURES_85) == 85, f"Expected 85 features, got {len(FEATURES_85)}"
+def load_feature_list(
+    dictionary_path: str = "docs/feature_dictionary_85.csv",
+) -> list:
+    """
+    Reads the official 85-feature list from Olisa's feature
+    dictionary CSV. Expects a CSV with a 'Feature' column
+    (the actual confirmed format — verified Day 1-3).
+
+    Raises a clear error if the file is missing or doesn't
+    contain exactly 85 features, rather than silently proceeding
+    with a wrong list.
+    """
+    if not os.path.exists(dictionary_path):
+        raise FileNotFoundError(
+            f"Feature dictionary not found at '{dictionary_path}'. "
+            f"This file is required — the pipeline no longer uses a "
+            f"hardcoded feature list. Make sure docs/feature_dictionary_85.csv "
+            f"exists in your project (pull it from Olisa's branch if missing)."
+        )
+
+    dict_df = pd.read_csv(dictionary_path, encoding="utf-8-sig")
+    dict_df.columns = dict_df.columns.str.strip()
+
+    if "Feature" not in dict_df.columns:
+        raise ValueError(
+            f"'{dictionary_path}' does not have a 'Feature' column. "
+            f"Found columns: {list(dict_df.columns)}. "
+            f"Check if Olisa changed the dictionary's format."
+        )
+
+    features = dict_df["Feature"].str.strip().tolist()
+
+    if len(features) != 85:
+        raise ValueError(
+            f"Expected exactly 85 features in '{dictionary_path}', "
+            f"found {len(features)}. Olisa's dictionary may have changed — "
+            f"verify before proceeding."
+        )
+
+    return features
+
+
+FEATURES_85 = load_feature_list()
 
 
 # ══════════════════════════════════════════════════════════════
@@ -342,7 +362,7 @@ def clean_dataset(df, name):
             if ratio < 0.99:
                 print(f"      {col:<40} ratio={ratio:.2f}  -> NUMERIC (partial conversion, check this)")
 
-                
+
     if categorical_cols:
         print(f"\n    Categorical columns found ({len(categorical_cols)}): {categorical_cols}")
 
