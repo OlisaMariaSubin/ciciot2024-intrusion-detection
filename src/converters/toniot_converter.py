@@ -155,7 +155,11 @@ def convert_toniot(input_file, output_file):
 
     # Ensure exact 85-column order
     out = out[TARGET_FEATURES]
-
+    # Add Label column
+    if "type" in df.columns:
+        out["Label"] = df["type"]
+    elif "label" in df.columns:
+         out["Label"] = df["label"]
     print("Rows:", len(out))
     print("Columns:", len(out.columns))
 
