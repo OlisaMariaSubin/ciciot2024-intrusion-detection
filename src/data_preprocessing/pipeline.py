@@ -141,13 +141,15 @@ LABEL_TAXONOMY = {
     "bashlite_tcp": "BOTNET", "bashlite_ack": "BOTNET",
     "bashlite_junk": "BOTNET", "Muhstik": "BOTNET",
     "Okiru": "BOTNET", "Trojan": "BOTNET",
-    "C&C": "BOTNET", "BOTNET": "BOTNET",
+    "C&C": "BOTNET", "BOTNET": "BOTNET","Malware": "BOTNET",
+
     # Reconnaissance
     "Recon-PortScan": "RECON", "Recon-OSScan": "RECON",
     "Recon-HostDiscovery": "RECON", "Recon-PingSweep": "RECON",
     "Recon-VulnerabilityScan": "RECON", "scanning": "RECON",
     "PartOfAHorizontalPortScan": "RECON", "RECON": "RECON",
-    "Reconnaissance": "RECON",
+    "Reconnaissance": "RECON","Scan": "RECON","Intrusion": "RECON",
+
     # Brute Force
     "BruteForce-Dictionary": "BRUTEFORCE",
     "DictionaryBruteForce": "BRUTEFORCE",
@@ -169,6 +171,8 @@ LABEL_TAXONOMY = {
     "BrowserHijacking": "WEB_ATTACK",
     "Backdoor_Malware": "WEB_ATTACK",
     "Uploading_Attack": "WEB_ATTACK", "WEB_ATTACK": "WEB_ATTACK",
+    "Injection": "WEB_ATTACK",
+
     # Ransomware (ToN-IoT)
     "ransomware": "RANSOMWARE", "RANSOMWARE": "RANSOMWARE",
     # Backdoor (ToN-IoT, BoT-IoT, and CICIoT2024 PCAP filename style)
@@ -179,6 +183,10 @@ LABEL_TAXONOMY = {
     "Keylogging": "BOTNET",
     "Service Detection": "RECON",
     "OS Fingerprinting": "RECON",
+
+    # Sankhana's IoT-23 fallback catch-all
+    "Other": "UNKNOWN_ATTACK",
+
 }
 
 
@@ -216,6 +224,37 @@ def load_haneen_cicio2024_csv(filepath):
     if cols_to_drop:
         df = df.drop(columns=cols_to_drop)
         print(f"    Dropped identifier columns: {cols_to_drop}")
+
+    return df
+
+def load_sankhana_iot23_csv(filepath):
+    """
+    Loader for Sankhana's IoT-23 unified CSV.
+
+    Known issues (documented Day 7 verification):
+    - Label column is named 'attack_type' not 'Label' — renamed here
+    - 'iot23_label' and 'detailed_label' are kept as reference but
+      dropped before pipeline processing
+    - Negative inter_arrival_time values exist (timestamp ordering
+      issue in source extraction) — handled by outlier clipping in
+      clean_dataset()
+    - src_ip_mac_*, ttl, tcp_window_size, payload_entropy, tls_server,
+      dns_len_* are structurally empty (IoT-23 is Zeek conn.log format,
+      no raw packet header access)
+    """
+    df = load_dataset(filepath)
+
+    # Rename the actual label column to the pipeline's expected name
+    if "attack_type" in df.columns:
+        df = df.rename(columns={"attack_type": "Label"})
+        print(f"    Renamed 'attack_type' -> 'Label'")
+
+    # Drop the extra IoT-23-specific label columns
+    cols_to_drop = [c for c in ["iot23_label", "detailed_label"]
+                    if c in df.columns]
+    if cols_to_drop:
+        df = df.drop(columns=cols_to_drop)
+        print(f"    Dropped extra label columns: {cols_to_drop}")
 
     return df
 
