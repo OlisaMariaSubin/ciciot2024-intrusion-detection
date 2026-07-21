@@ -142,12 +142,12 @@ def train_mlp(X_train_scaled, y_train, X_val_scaled, y_val,
         solver="adam",
         alpha=0.0001,
         learning_rate_init=0.001,
-        max_iter=100,
+        max_iter=20,
         early_stopping=True,
         validation_fraction=0.1,
         n_iter_no_change=10,
         random_state=42,
-        verbose=False,
+        verbose=True,
     )
     model.fit(X_train_scaled, y_train)
     elapsed = time.time() - t

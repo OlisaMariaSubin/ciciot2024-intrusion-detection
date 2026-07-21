@@ -181,6 +181,7 @@ LABEL_TAXONOMY = {
     # BoT-IoT specific
     "Data Exfiltration": "BOTNET",
     "Keylogging": "BOTNET",
+    "Theft": "BOTNET",
     "Service Detection": "RECON",
     "OS Fingerprinting": "RECON",
 
