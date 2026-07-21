@@ -12,11 +12,20 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Dataset Files
+# Dataset Files (raw/processed regenerated, real data not pushed)
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+
+# Dummy/test data (regenerable, only the generator script is shared)
+data/external/*
+!data/external/.gitkeep
+!data/external/create_dummy_data.py
+
+# Trained models and generated results (regenerable, large files)
+models_saved/
+results/
 
 # VS Code
 .vscode/
@@ -24,3 +33,16 @@ data/processed/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Personal investigation/scratch files - never commit these
+*_files.txt
+sankhana_*.txt
+sankhana_*.csv
+donita_*.txt
+donita_*.csv
+haneen_*.txt
+haneen_*.csv
+temp_*.csv
+temp_*.md
+temp_*.json
+$null

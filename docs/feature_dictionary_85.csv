@@ -1,0 +1,86 @@
+Feature,Description
+src_port,Src Port
+dst_port,Dst Port
+inter_arrival_time,Inter Arrival Time
+time_since_previously_displayed_frame,Time Since Previously Displayed Frame
+port_class_dst,Port Class Dst
+l4_tcp,L4 Tcp
+l4_udp,L4 Udp
+ttl,Ttl
+eth_size,Eth Size
+tcp_window_size,Tcp Window Size
+payload_entropy,Payload Entropy
+tls_server,Tls Server
+http_request_method,Http Request Method
+http_response_code,Http Response Code
+dns_query_type,Dns Query Type
+dns_len_qry,Dns Len Qry
+dns_interval,Dns Interval
+dns_len_ans,Dns Len Ans
+payload_length,Payload Length
+highest_layer,Highest Layer
+http_content_len,Http Content Len
+icmp_type,Icmp Type
+icmp_data_size,Icmp Data Size
+jitter,Jitter
+stream_10_count,Stream 10 Count
+stream_10_mean,Stream 10 Mean
+stream_10_var,Stream 10 Var
+src_ip_10_count,Src Ip 10 Count
+src_ip_10_mean,Src Ip 10 Mean
+src_ip_10_var,Src Ip 10 Var
+src_ip_mac_10_count,Src Ip Mac 10 Count
+src_ip_mac_10_mean,Src Ip Mac 10 Mean
+src_ip_mac_10_var,Src Ip Mac 10 Var
+channel_10_count,Channel 10 Count
+channel_10_mean,Channel 10 Mean
+channel_10_var,Channel 10 Var
+stream_jitter_10_sum,Stream Jitter 10 Sum
+stream_jitter_10_mean,Stream Jitter 10 Mean
+stream_jitter_10_var,Stream Jitter 10 Var
+stream_30_count,Stream 30 Count
+stream_30_mean,Stream 30 Mean
+stream_30_var,Stream 30 Var
+src_ip_30_count,Src Ip 30 Count
+src_ip_30_mean,Src Ip 30 Mean
+src_ip_30_var,Src Ip 30 Var
+src_ip_mac_30_count,Src Ip Mac 30 Count
+src_ip_mac_30_mean,Src Ip Mac 30 Mean
+src_ip_mac_30_var,Src Ip Mac 30 Var
+channel_30_count,Channel 30 Count
+channel_30_mean,Channel 30 Mean
+channel_30_var,Channel 30 Var
+stream_jitter_30_sum,Stream Jitter 30 Sum
+stream_jitter_30_mean,Stream Jitter 30 Mean
+stream_jitter_30_var,Stream Jitter 30 Var
+stream_60_count,Stream 60 Count
+stream_60_mean,Stream 60 Mean
+stream_60_var,Stream 60 Var
+src_ip_60_count,Src Ip 60 Count
+src_ip_60_mean,Src Ip 60 Mean
+src_ip_60_var,Src Ip 60 Var
+src_ip_mac_60_count,Src Ip Mac 60 Count
+src_ip_mac_60_mean,Src Ip Mac 60 Mean
+src_ip_mac_60_var,Src Ip Mac 60 Var
+channel_60_count,Channel 60 Count
+channel_60_mean,Channel 60 Mean
+channel_60_var,Channel 60 Var
+stream_jitter_60_sum,Stream Jitter 60 Sum
+stream_jitter_60_mean,Stream Jitter 60 Mean
+stream_jitter_60_var,Stream Jitter 60 Var
+most_freq_spot,Most Freq Spot
+min_et,Min Et
+q1,Q1
+min_e,Min E
+var_e,Var E
+q1_e,Q1 E
+sum_p,Sum P
+min_p,Min P
+max_p,Max P
+med_p,Med P
+average_p,Average P
+var_p,Var P
+q3_p,Q3 P
+q1_p,Q1 P
+iqr_p,Iqr P
+l3_ip_dst_count,L3 Ip Dst Count
